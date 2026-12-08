@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALA LOYALTY CARD</title>
+
+  <!-- Google Fonts: Retro curved display font + clean geometric sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Shrikhand&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0B3A75',
+            navyDark: '#072B59',
+            navyLight: '#13498C',
+          },
+          fontFamily: {
+            display: ['Shrikhand', 'cursive'],
+            sans: ['Montserrat', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Exact visual design tokens & typography rules */
+    html,
+    body {
+      background-color: #0B3A75;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-retro {
+      font-family: 'Shrikhand', cursive;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+    }
+
+    /* Circular option buttons on Screen 1 */
+    .choice-circle {
+      width: 112px;
+      height: 112px;
+      border: 1.75px solid #FFFFFF;
+      border-radius: 9999px;
+      background-color: transparent;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    @media (min-width: 640px) {
+      .choice-circle {
+        width: 132px;
+        height: 132px;
+      }
+    }
+
+    .choice-circle:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      transform: scale(1.03);
+    }
+
+    .choice-circle:active {
+      transform: scale(0.97);
+    }
+
+    /* Pill / capsule inputs on Screen 2 */
+    .pill-input {
+      width: 100%;
+      max-width: 540px;
+      height: 52px;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      border-radius: 9999px;
+      background-color: transparent;
+      color: #FFFFFF;
+      padding: 0 24px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pill-input:focus {
+      border-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16);
+    }
+
+    .pill-btn {
+      border: 1.5px solid #FFFFFF;
+      border-radius: 9999px;
+      color: #FFFFFF;
+      background-color: transparent;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background-color: #FFFFFF;
+      color: #0B3A75;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Stamp circle styling */
+    .stamp-btn {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .stamp-btn {
+        width: 124px;
+        height: 124px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .stamp-btn {
+        width: 132px;
+        height: 132px;
+      }
+    }
+
+    .stamp-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .stamp-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Completed stamp turns solid crisp white with navy details */
+    .stamp-completed {
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 8px 22px rgba(0, 0, 0, 0.24);
+    }
+
+    .stamp-uncompleted {
+      background-color: transparent;
+    }
+
+    /* Subtle modal pop animation */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-navy text-white min-h-screen flex flex-col justify-between selection:bg-white selection:text-navy">
+
+  <!-- Top-right subtle navigation/status bar (non-intrusive, matches navy aesthetic) -->
+  <div id="top-utility-bar" class="w-full px-4 sm:px-8 pt-3 flex items-center justify-between text-[11px] tracking-[0.14em] uppercase text-white/75">
+    <button
+      id="btn-home-nav"
+      type="button"
+      class="hover:text-white transition underline-offset-4 hover:underline cursor-pointer"
+      title="Volver al inicio"
+    >
+      INICIO
+    </button>
+    <div id="active-user-badge" class="hidden items-center gap-3">
+      <span id="active-user-label" class="truncate max-w-[180px] sm:max-w-xs text-white/90"></span>
+      <button
+        id="btn-switch-user"
+        type="button"
+        class="border border-white/40 rounded-full px-2.5 py-0.5 text-[10px] hover:border-white hover:text-white transition cursor-pointer"
+      >
+        CAMBIAR
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container matching exact centered layout of the 3 reference screens -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col items-center justify-between">
+
+    <!-- SHARED HEADER BLOCK (Identical across all screens) -->
+    <header class="w-full text-center mt-1 mb-4 sm:mb-6">
+      <h1 class="font-retro text-white text-3xl sm:text-5xl md:text-[54px] uppercase tracking-wide select-none">
+        KALA LOYALTY CARD
+      </h1>
+      <p class="font-sans text-white text-[10px] sm:text-xs md:text-[13px] tracking-[0.2em] uppercase mt-2.5 font-normal">
+        GET A 50% DISCOUNT ON ONE SERVICE ON YOUR 10TH VISIT!
+      </p>
+    </header>
+
+    <!-- SCREEN 1: ¿PRIMERA VISITA? (Matches Reference Image 1) -->
+    <section
+      id="screen-first-visit"
+      class="w-full flex-1 flex flex-col items-center justify-center py-6 sm:py-10"
+    >
+      <h2 class="font-retro text-white text-3xl sm:text-5xl md:text-[56px] uppercase text-center mb-10 sm:mb-12 px-2">
+        ¿PRIMERA VISITA?
+      </h2>
+
+      <div class="flex items-center justify-center gap-12 sm:gap-24 md:gap-28">
+        <!-- Option SÍ -->
+        <div class="flex flex-col items-center">
+          <button
+            id="btn-first-yes"
+            type="button"
+            aria-label="Primera visita: Sí"
+            class="choice-circle cursor-pointer focus:outline-none focus:ring-2 focus:ring-white"
+          ></button>
+          <span class="font-sans text-white text-sm sm:text-base tracking-[0.2em] uppercase mt-4 font-medium">
+            SÍ
+          </span>
+        </div>
+
+        <!-- Option NO -->
+        <div class="flex flex-col items-center">
+          <button
+            id="btn-first-no"
+            type="button"
+            aria-label="Primera visita: No"
+            class="choice-circle cursor-pointer focus:outline-none focus:ring-2 focus:ring-white"
+          ></button>
+          <span class="font-sans text-white text-sm sm:text-base tracking-[0.2em] uppercase mt-4 font-medium">
+            NO
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: REGISTRATION / LOOKUP FORM (Matches Reference Image 2) -->
+    <section
+      id="screen-registration"
+      class="hidden w-full flex-1 flex flex-col items-center justify-center py-4 sm:py-6"
+    >
+      <form id="registration-form" class="w-full max-w-[540px] flex flex-col items-center gap-5 sm:gap-6" novalidate>
+        <!-- Field 1: TU NOMBRE -->
+        <div class="w-full flex flex-col items-center">
+          <label
+            for="input-nombre"
+            class="font-sans text-white text-xs sm:text-[13px] tracking-[0.2em] uppercase mb-2.5 text-center font-normal"
+          >
+            TU NOMBRE:
+          </label>
+          <input
+            id="input-nombre"
+            name="nombre"
+            type="text"
+            autocomplete="given-name"
+            required
+            class="pill-input"
+          />
+        </div>
+
+        <!-- Field 2: TU APELLIDO -->
+        <div class="w-full flex flex-col items-center">
+          <label
+            for="input-apellido"
+            class="font-sans text-white text-xs sm:text-[13px] tracking-[0.2em] uppercase mb-2.5 text-center font-normal"
+          >
+            TU APELLIDO:
+          </label>
+          <input
+            id="input-apellido"
+            name="apellido"
+            type="text"
+            autocomplete="family-name"
+            required
+            class="pill-input"
+          />
+        </div>
+
+        <!-- Field 3: NOMBRE DE TU MASCOTA -->
+        <div class="w-full flex flex-col items-center">
+          <label
+            for="input-mascota"
+            class="font-sans text-white text-xs sm:text-[13px] tracking-[0.2em] uppercase mb-2.5 text-center font-normal"
+          >
+            NOMBRE DE TU MASCOTA:
+          </label>
+          <input
+            id="input-mascota"
+            name="mascota"
+            type="text"
+            required
+            class="pill-input"
+          />
+        </div>
+
+        <!-- Inline validation / status message -->
+        <p
+          id="form-feedback"
+          class="hidden text-center text-xs sm:text-sm text-white/95 bg-white/10 border border-white/30 rounded-full px-4 py-1.5"
+        ></p>
+
+        <!-- Action button -->
+        <div class="pt-1 flex flex-col sm:flex-row items-center gap-3">
+          <button
+            id="btn-continue-registration"
+            type="submit"
+            class="pill-btn px-8 py-2.5 text-xs sm:text-sm cursor-pointer"
+          >
+            CONTINUAR
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCREEN 3: 10 STAMPS GRID (Matches Reference Image 3) -->
+    <section
+      id="screen-stamps"
+      class="hidden w-full flex-1 flex flex-col items-center justify-center py-2 sm:py-4"
+    >
+      <!-- Customer summary banner -->
+      <div class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 px-2 mb-4 text-xs sm:text-sm text-white/90">
+        <div id="stamp-customer-info" class="font-sans tracking-wide">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="stamp-progress-counter" class="font-sans tracking-[0.14em] uppercase text-xs font-semibold">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 2 rows x 5 columns = 10 circular stamps -->
+      <div
+        id="stamps-grid"
+        class="w-full max-w-5xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-y-6 gap-x-4 sm:gap-x-6 md:gap-x-7 place-items-center"
+      >
+        <!-- Stamps 1..10 generated via JS -->
+      </div>
+
+      <!-- Reward banner shown when stamp 10 is completed -->
+      <div
+        id="reward-unlocked-banner"
+        class="hidden mt-6 max-w-xl w-full bg-white text-navy rounded-full px-6 py-2.5 text-center font-sans text-xs sm:text-sm font-bold tracking-[0.12em] uppercase shadow-lg"
+      >
+        ¡FELICIDADES! TIENES 50% DE DESCUENTO EN UN SERVICIO EN TU 10ª VISITA.
+      </div>
+    </section>
+
+    <!-- SHARED FOOTER LINE (Exact match to reference screens) -->
+    <footer class="w-full text-center mt-6 mb-1">
+      <p class="font-sans text-white text-[10px] sm:text-xs tracking-[0.22em] uppercase font-normal">
+        REGÍSTRATE Y SELLA TU VISITA.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Small reset button, lower-right corner (only visible on the stamps screen) -->
+  <button
+    id="btn-reset-stamps"
+    type="button"
+    title="Reiniciar sellos"
+    class="hidden fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 border border-white/40 rounded-full px-3 py-1 text-[10px] tracking-[0.14em] uppercase text-white/70 hover:text-white hover:border-white transition cursor-pointer"
+  >
+    ↻ REINICIAR
+  </button>
+
+  <!-- AUTHORIZATION CODE POP-UP MODAL (Code: 5112) -->
+  <div
+    id="auth-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-[2px] px-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-modal-title"
+  >
+    <div class="modal-pop w-full max-w-md bg-navy border-2 border-white rounded-3xl p-6 sm:p-7 text-white shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-white/75">AUTORIZACIÓN REQUERIDA</p>
+          <h3 id="auth-modal-title" class="font-retro text-2xl sm:text-3xl mt-1">
+            SELLAR VISITA
+          </h3>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          aria-label="Cerrar ventana"
+          class="w-8 h-8 rounded-full border border-white/50 flex items-center justify-center text-white/80 hover:text-white hover:border-white cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="auth-modal-desc" class="mt-3 text-xs sm:text-sm text-white/90 leading-relaxed">
+        Ingresa el código de autorización para completar este sello.
+      </p>
+
+      <form id="auth-code-form" class="mt-5 flex flex-col gap-4" novalidate>
+        <div>
+          <label
+            for="input-auth-code"
+            class="block text-xs uppercase tracking-[0.18em] text-white/85 mb-2"
+          >
+            CÓDIGO DE AUTORIZACIÓN:
+          </label>
+          <input
+            id="input-auth-code"
+            type="password"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="••••"
+            autocomplete="off"
+            class="w-full h-12 rounded-full border border-white/80 bg-navyDark/60 px-5 text-center text-lg tracking-[0.35em] text-white placeholder:text-white/35 focus:outline-none focus:border-white focus:ring-2 focus:ring-white/25"
+          />
+          <p id="auth-error-msg" class="hidden mt-2 text-xs text-rose-200 text-center font-medium">
+            Código incorrecto. Verifica e intenta de nuevo.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-1">
+          <button
+            id="btn-cancel-auth"
+            type="button"
+            class="px-5 py-2 rounded-full border border-white/50 text-xs uppercase tracking-[0.14em] text-white/85 hover:text-white hover:border-white transition cursor-pointer"
+          >
+            CANCELAR
+          </button>
+          <button
+            id="btn-confirm-auth"
+            type="submit"
+            class="pill-btn px-6 py-2 text-xs cursor-pointer"
+          >
+            CONFIRMAR SELLO
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLOUD STORAGE (Firebase Firestore): saves seals by name + last name + pet name, on any device -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // >>> PASTE YOUR FIREBASE CONFIG HERE (see setup steps) <<<
+    const firebaseConfig = {
+      apiKey: "AIzaSyAWjqfDns4CBWjo801YdUMvIhN51U2ZcZg",
+      authDomain: "kala-loyalty-card.firebaseapp.com",
+      projectId: "kala-loyalty-card",
+      appId: "1:896218463836:web:8ba3976b156d477bc6b099",
+    };
+
+    let db = null;
+    if (!String(firebaseConfig.projectId).startsWith("PASTE")) {
+      try {
+        db = getFirestore(initializeApp(firebaseConfig));
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    const ref = (key) => doc(db, "customers", encodeURIComponent(key));
+
+    window.kalaCloud = {
+      enabled: Boolean(db),
+      // Returns the saved customer, or null if none. Throws if the connection fails.
+      async get(key) {
+        if (!db) return null;
+        const snap = await getDoc(ref(key));
+        return snap.exists() ? snap.data() : null;
+      },
+      async save(key, data) {
+        if (!db || !data) return;
+        try {
+          await setDoc(ref(key), data);
+        } catch (err) {
+          console.error("Cloud save error:", err);
+        }
+      },
+    };
+  </script>
+
+  <!-- APPLICATION LOGIC & PERSISTENT LOCALSTORAGE -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_CUSTOMERS = 'kala_loyalty_customers_v1';
+      const STORAGE_KEY_ACTIVE = 'kala_loyalty_active_customer_v1';
+      const AUTH_CODE_REQUIRED = '5112';
+      const TOTAL_STAMPS = 10;
+
+      // Cloud helpers (no-ops if Firebase is not configured)
+      const cloudGet = (key) => (window.kalaCloud ? window.kalaCloud.get(key) : Promise.resolve(null));
+      const cloudSave = (key, data) => (window.kalaCloud ? window.kalaCloud.save(key, data) : undefined);
+
+      // Application state
+      const state = {
+        screen: 'first-visit', // 'first-visit' | 'registration' | 'stamps'
+        firstVisit: true,
+        activeCustomerKey: null,
+        pendingStampIndex: null, // 0..9
+        authMode: 'stamp', // 'stamp' | 'reset'
+      };
+
+      // DOM References
+      const screens = {
+        firstVisit: document.getElementById('screen-first-visit'),
+        registration: document.getElementById('screen-registration'),
+        stamps: document.getElementById('screen-stamps'),
+      };
+
+      const btnFirstYes = document.getElementById('btn-first-yes');
+      const btnFirstNo = document.getElementById('btn-first-no');
+      const btnHomeNav = document.getElementById('btn-home-nav');
+      const btnSwitchUser = document.getElementById('btn-switch-user');
+      const activeUserBadge = document.getElementById('active-user-badge');
+      const activeUserLabel = document.getElementById('active-user-label');
+
+      const regForm = document.getElementById('registration-form');
+      const inputNombre = document.getElementById('input-nombre');
+      const inputApellido = document.getElementById('input-apellido');
+      const inputMascota = document.getElementById('input-mascota');
+      const formFeedback = document.getElementById('form-feedback');
+
+      const stampsGrid = document.getElementById('stamps-grid');
+      const stampCustomerInfo = document.getElementById('stamp-customer-info');
+      const stampProgressCounter = document.getElementById('stamp-progress-counter');
+      const rewardBanner = document.getElementById('reward-unlocked-banner');
+
+      // Auth Modal DOM References
+      const authModal = document.getElementById('auth-modal');
+      const authModalTitle = document.getElementById('auth-modal-title');
+      const authModalDesc = document.getElementById('auth-modal-desc');
+      const authCodeForm = document.getElementById('auth-code-form');
+      const inputAuthCode = document.getElementById('input-auth-code');
+      const authErrorMsg = document.getElementById('auth-error-msg');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const btnCancelAuth = document.getElementById('btn-cancel-auth');
+      const btnConfirmAuth = document.getElementById('btn-confirm-auth');
+      const btnResetStamps = document.getElementById('btn-reset-stamps');
+
+      // Safe localStorage helpers
+      function loadCustomersMap() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return typeof parsed === 'object' && parsed !== null ? parsed : {};
+        } catch (err) {
+          console.error('Error reading customers from localStorage:', err);
+          return {};
+        }
+      }
+
+      function saveCustomersMap(map) {
+        try {
+          localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(map));
+        } catch (err) {
+          console.error('Error saving customers to localStorage:', err);
+        }
+      }
+
+      function setActiveCustomerKey(key) {
+        state.activeCustomerKey = key;
+        if (key) cloudSave(key, loadCustomersMap()[key]); // sync registration to the cloud
+        try {
+          if (key) {
+            localStorage.setItem(STORAGE_KEY_ACTIVE, key);
+          } else {
+            localStorage.removeItem(STORAGE_KEY_ACTIVE);
+          }
+        } catch (err) {
+          console.error('Error updating active customer key:', err);
+        }
+        updateHeaderUserBadge();
+      }
+
+      function getActiveCustomerKey() {
+        try {
+          return localStorage.getItem(STORAGE_KEY_ACTIVE);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function buildCustomerKey(nombre, apellido, mascota) {
+        const clean = (s) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+        return `${clean(nombre)}|${clean(apellido)}|${clean(mascota)}`;
+      }
+
+      function normalizeTitleCase(str) {
+        return str
+          .trim()
+          .replace(/\s+/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      }
+
+      function getCurrentCustomer() {
+        if (!state.activeCustomerKey) return null;
+        const map = loadCustomersMap();
+        return map[state.activeCustomerKey] || null;
+      }
+
+      // Screen navigation
+      function showScreen(targetScreen) {
+        state.screen = targetScreen;
+        screens.firstVisit.classList.toggle('hidden', targetScreen !== 'first-visit');
+        screens.registration.classList.toggle('hidden', targetScreen !== 'registration');
+        screens.stamps.classList.toggle('hidden', targetScreen !== 'stamps');
+        btnResetStamps.classList.toggle('hidden', targetScreen !== 'stamps');
+        updateHeaderUserBadge();
+      }
+
+      function updateHeaderUserBadge() {
+        const customer = getCurrentCustomer();
+        if (customer) {
+          activeUserBadge.classList.remove('hidden');
+          activeUserBadge.classList.add('flex');
+          activeUserLabel.textContent = `${customer.nombre} ${customer.apellido} · ${customer.mascota}`;
+        } else {
+          activeUserBadge.classList.add('hidden');
+          activeUserBadge.classList.remove('flex');
+          activeUserLabel.textContent = '';
+        }
+      }
+
+      function showFormFeedback(msg) {
+        formFeedback.textContent = msg;
+        formFeedback.classList.remove('hidden');
+      }
+
+      function hideFormFeedback() {
+        formFeedback.textContent = '';
+        formFeedback.classList.add('hidden');
+      }
+
+      // Build SVG Stamp matching Reference Image 3
+      // Stamps 1..9: circular text "KALA" left, "LOYALTY" top, "CARD" right + paw print center
+      // Stamp 10: circular text "LOYALTY" top-left, "CARD" top-right, "50% OFF" right/bottom-right, "KALA" bottom-left + paw with "%" inside
+      function createStampSVG(stampIndex, isCompleted) {
+        const isTenth = stampIndex === TOTAL_STAMPS - 1; // index 9 => 10th stamp
+        const strokeColor = isCompleted ? '#0B3A75' : '#FFFFFF';
+        const textColor = isCompleted ? '#0B3A75' : '#FFFFFF';
+        const pawFill = isCompleted ? '#0B3A75' : '#FFFFFF';
+        const pawInnerAccent = isCompleted ? '#FFFFFF' : '#0B3A75';
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 140 140');
+        svg.setAttribute('class', 'w-full h-full pointer-events-none');
+
+        const uid = `stamp-${stampIndex}-${isCompleted ? 'done' : 'open'}`;
+
+        const defs = document.createElementNS(svgNS, 'defs');
+
+        if (!isTenth) {
+          // Top arc for LOYALTY
+          const topPath = document.createElementNS(svgNS, 'path');
+          topPath.setAttribute('id', `${uid}-top`);
+          topPath.setAttribute('d', 'M 24,70 A 46,46 0 0,1 116,70');
+          topPath.setAttribute('fill', 'none');
+          defs.appendChild(topPath);
+
+          // Left arc for KALA (reading from bottom to top along left edge)
+          const leftPath = document.createElementNS(svgNS, 'path');
+          leftPath.setAttribute('id', `${uid}-left`);
+          leftPath.setAttribute('d', 'M 33,105 A 48,48 0 0,1 26,56');
+          leftPath.setAttribute('fill', 'none');
+          defs.appendChild(leftPath);
+
+          // Right arc for CARD (reading from top to bottom along right edge)
+          const rightPath = document.createElementNS(svgNS, 'path');
+          rightPath.setAttribute('id', `${uid}-right`);
+          rightPath.setAttribute('d', 'M 114,56 A 48,48 0 0,1 107,105');
+          rightPath.setAttribute('fill', 'none');
+          defs.appendChild(rightPath);
+        } else {
+          // 10th stamp ring paths
+          const ringTopLeft = document.createElementNS(svgNS, 'path');
+          ringTopLeft.setAttribute('id', `${uid}-tl`);
+          ringTopLeft.setAttribute('d', 'M 22,70 A 48,48 0 0,1 70,22');
+          ringTopLeft.setAttribute('fill', 'none');
+          defs.appendChild(ringTopLeft);
+
+          const ringTopRight = document.createElementNS(svgNS, 'path');
+          ringTopRight.setAttribute('id', `${uid}-tr`);
+          ringTopRight.setAttribute('d', 'M 72,22 A 48,48 0 0,1 118,70');
+          ringTopRight.setAttribute('fill', 'none');
+          defs.appendChild(ringTopRight);
+
+          const ringRightBottom = document.createElementNS(svgNS, 'path');
+          ringRightBottom.setAttribute('id', `${uid}-rb`);
+          ringRightBottom.setAttribute('d', 'M 118,72 A 48,48 0 0,1 72,118');
+          ringRightBottom.setAttribute('fill', 'none');
+          defs.appendChild(ringRightBottom);
+
+          const ringBottomLeft = document.createElementNS(svgNS, 'path');
+          ringBottomLeft.setAttribute('id', `${uid}-bl`);
+          ringBottomLeft.setAttribute('d', 'M 68,118 A 48,48 0 0,1 22,72');
+          ringBottomLeft.setAttribute('fill', 'none');
+          defs.appendChild(ringBottomLeft);
+        }
+
+        svg.appendChild(defs);
+
+        // Outer circular border
+        const outerCircle = document.createElementNS(svgNS, 'circle');
+        outerCircle.setAttribute('cx', '70');
+        outerCircle.setAttribute('cy', '70');
+        outerCircle.setAttribute('r', '66');
+        outerCircle.setAttribute('fill', 'none');
+        outerCircle.setAttribute('stroke', strokeColor);
+        outerCircle.setAttribute('stroke-width', '2.2');
+        svg.appendChild(outerCircle);
+
+        // Helper for curved textPath
+        function makeArcText(pathId, textValue, fontSize = '9.2', letterSpacing = '1.8') {
+          const txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('fill', textColor);
+          txt.setAttribute('font-family', 'Montserrat, sans-serif');
+          txt.setAttribute('font-size', fontSize);
+          txt.setAttribute('font-weight', '600');
+          txt.setAttribute('letter-spacing', letterSpacing);
+
+          const tp = document.createElementNS(svgNS, 'textPath');
+          tp.setAttributeNS('http://www.w3.org/1999/xlink', 'href', `#${pathId}`);
+          tp.setAttribute('href', `#${pathId}`);
+          tp.setAttribute('startOffset', '50%');
+          tp.setAttribute('text-anchor', 'middle');
+          tp.textContent = textValue;
+
+          txt.appendChild(tp);
+          return txt;
+        }
+
+        if (!isTenth) {
+          svg.appendChild(makeArcText(`${uid}-top`, 'LOYALTY', '9.5', '2.1'));
+          svg.appendChild(makeArcText(`${uid}-left`, 'KALA', '9', '1.8'));
+          svg.appendChild(makeArcText(`${uid}-right`, 'CARD', '9', '1.8'));
+        } else {
+          svg.appendChild(makeArcText(`${uid}-tl`, 'LOYALTY', '8.2', '1.5'));
+          svg.appendChild(makeArcText(`${uid}-tr`, 'CARD', '8.2', '1.5'));
+          svg.appendChild(makeArcText(`${uid}-rb`, '50% OFF', '8.2', '1.4'));
+          svg.appendChild(makeArcText(`${uid}-bl`, 'KALA', '8.2', '1.5'));
+        }
+
+        // Center Paw Print Group
+        const pawGroup = document.createElementNS(svgNS, 'g');
+        pawGroup.setAttribute('transform', 'translate(70, 72) scale(0.92)');
+
+        // Main pad
+        const mainPad = document.createElementNS(svgNS, 'path');
+        mainPad.setAttribute(
+          'd',
+          'M -12,6 C -14,-1 -6,-8 0,-8 C 6,-8 14,-1 12,6 C 10,12 4,13 0,13 C -4,13 -10,12 -12,6 Z'
+        );
+        mainPad.setAttribute('fill', pawFill);
+        pawGroup.appendChild(mainPad);
+
+        // 4 toes
+        const toes = [
+          { cx: -12, cy: -11, rx: 4.2, ry: 5.5, rot: -18 },
+          { cx: -4.2, cy: -16, rx: 4.2, ry: 5.8, rot: -6 },
+          { cx: 4.2, cy: -16, rx: 4.2, ry: 5.8, rot: 6 },
+          { cx: 12, cy: -11, rx: 4.2, ry: 5.5, rot: 18 },
+        ];
+
+        toes.forEach((t) => {
+          const toe = document.createElementNS(svgNS, 'ellipse');
+          toe.setAttribute('cx', String(t.cx));
+          toe.setAttribute('cy', String(t.cy));
+          toe.setAttribute('rx', String(t.rx));
+          toe.setAttribute('ry', String(t.ry));
+          toe.setAttribute('fill', pawFill);
+          toe.setAttribute('transform', `rotate(${t.rot} ${t.cx} ${t.cy})`);
+          pawGroup.appendChild(toe);
+        });
+
+        // If 10th stamp, add "%" badge inside the center pad
+        if (isTenth) {
+          const pctText = document.createElementNS(svgNS, 'text');
+          pctText.setAttribute('x', '0');
+          pctText.setAttribute('y', '7.5');
+          pctText.setAttribute('text-anchor', 'middle');
+          pctText.setAttribute('fill', pawInnerAccent);
+          pctText.setAttribute('font-family', 'Montserrat, sans-serif');
+          pctText.setAttribute('font-size', '9.5');
+          pctText.setAttribute('font-weight', '800');
+          pctText.textContent = '%';
+          pawGroup.appendChild(pctText);
+        }
+
+        svg.appendChild(pawGroup);
+        return svg;
+      }
+
+      // Render 10 stamps for current customer
+      function renderStampsScreen() {
+        const customer = getCurrentCustomer();
+        if (!customer) {
+          showScreen('first-visit');
+          return;
+        }
+
+        const stamps = Array.isArray(customer.stamps) && customer.stamps.length === TOTAL_STAMPS
+          ? customer.stamps
+          : Array(TOTAL_STAMPS).fill(false);
+
+        const completedCount = stamps.filter(Boolean).length;
+
+        stampCustomerInfo.innerHTML = `<span class="opacity-75 uppercase text-xs tracking-[0.14em]">CLIENTE:</span> <strong class="font-semibold">${escapeHTML(customer.nombre)} ${escapeHTML(customer.apellido)}</strong> <span class="opacity-60 mx-1.5">•</span> <span class="opacity-75 uppercase text-xs tracking-[0.14em]">MASCOTA:</span> <strong class="font-semibold">${escapeHTML(customer.mascota)}</strong>`;
+        stampProgressCounter.textContent = `SELLOS: ${completedCount} / ${TOTAL_STAMPS}`;
+
+        rewardBanner.classList.toggle('hidden', completedCount < TOTAL_STAMPS);
+
+        stampsGrid.innerHTML = '';
+
+        for (let i = 0; i < TOTAL_STAMPS; i++) {
+          const isCompleted = Boolean(stamps[i]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `stamp-btn focus:outline-none focus:ring-2 focus:ring-white ${
+            isCompleted ? 'stamp-completed' : 'stamp-uncompleted'
+          }`;
+          btn.setAttribute('data-stamp-index', String(i));
+          btn.setAttribute(
+            'aria-label',
+            isCompleted
+              ? `Sello ${i + 1} completado`
+              : `Sello ${i + 1} disponible, requiere código de autorización`
+          );
+
+          btn.appendChild(createStampSVG(i, isCompleted));
+
+          // Clicking any uncompleted stamp triggers authorization modal (code 5112)
+          if (!isCompleted) {
+            btn.addEventListener('click', () => {
+              openAuthModal(i);
+            });
+          } else {
+            btn.addEventListener('click', () => {
+              // Completed stamps remain filled white; brief subtle feedback on title/aria
+              btn.classList.add('scale-95');
+              setTimeout(() => btn.classList.remove('scale-95'), 130);
+            });
+          }
+
+          stampsGrid.appendChild(btn);
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Authorization Pop-up Modal controls
+      function openResetModal() {
+        state.authMode = 'reset';
+        state.pendingStampIndex = null;
+        authModalTitle.textContent = 'REINICIAR SELLOS';
+        authModalDesc.textContent =
+          'Ingresa el código de autorización para reiniciar todos los sellos de este cliente. Esta acción no se puede deshacer.';
+        btnConfirmAuth.textContent = 'REINICIAR SELLOS';
+        inputAuthCode.value = '';
+        authErrorMsg.classList.add('hidden');
+        authModal.classList.remove('hidden');
+        authModal.classList.add('flex');
+
+        setTimeout(() => {
+          inputAuthCode.focus();
+        }, 40);
+      }
+
+      function openAuthModal(stampIndex) {
+        state.authMode = 'stamp';
+        btnConfirmAuth.textContent = 'CONFIRMAR SELLO';
+        state.pendingStampIndex = stampIndex;
+        authModalTitle.textContent = `SELLO #${stampIndex + 1}`;
+        authModalDesc.textContent =
+          stampIndex === TOTAL_STAMPS - 1
+            ? 'Ingresa el código de autorización para completar el 10.º sello y activar el 50% de descuento.'
+            : 'Ingresa el código de autorización para completar este sello y guardarlo.';
+        inputAuthCode.value = '';
+        authErrorMsg.classList.add('hidden');
+        authModal.classList.remove('hidden');
+        authModal.classList.add('flex');
+
+        setTimeout(() => {
+          inputAuthCode.focus();
+        }, 40);
+      }
+
+      function closeAuthModal() {
+        state.pendingStampIndex = null;
+        authModal.classList.add('hidden');
+        authModal.classList.remove('flex');
+        inputAuthCode.value = '';
+        authErrorMsg.classList.add('hidden');
+      }
+
+      // Event Listeners: Screen 1 ("¿PRIMERA VISITA?")
+      btnFirstYes.addEventListener('click', () => {
+        state.firstVisit = true;
+        hideFormFeedback();
+        regForm.reset();
+        showScreen('registration');
+        setTimeout(() => inputNombre.focus(), 40);
+      });
+
+      btnFirstNo.addEventListener('click', () => {
+        state.firstVisit = false;
+        hideFormFeedback();
+        regForm.reset();
+        showScreen('registration');
+        setTimeout(() => inputNombre.focus(), 40);
+      });
+
+      // Top bar navigation
+      btnHomeNav.addEventListener('click', () => {
+        closeAuthModal();
+        showScreen('first-visit');
+      });
+
+      btnSwitchUser.addEventListener('click', () => {
+        closeAuthModal();
+        state.firstVisit = false;
+        hideFormFeedback();
+        regForm.reset();
+        showScreen('registration');
+      });
+
+      // Event Listener: Screen 2 (Registration / Lookup)
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideFormFeedback();
+
+        const rawNombre = inputNombre.value.trim();
+        const rawApellido = inputApellido.value.trim();
+        const rawMascota = inputMascota.value.trim();
+
+        if (!rawNombre || !rawApellido || !rawMascota) {
+          showFormFeedback('Por favor completa tu nombre, apellido y el nombre de tu mascota.');
+          return;
+        }
+
+        const nombre = normalizeTitleCase(rawNombre);
+        const apellido = normalizeTitleCase(rawApellido);
+        const mascota = normalizeTitleCase(rawMascota);
+        const key = buildCustomerKey(nombre, apellido, mascota);
+
+        const customersMap = loadCustomersMap();
+
+        // Look for this customer in the cloud (works from any device)
+        let remote = null;
+        try {
+          remote = await cloudGet(key);
+        } catch (err) {
+          console.error(err);
+          showFormFeedback('No hay conexión. Revisa tu internet e intenta de nuevo.');
+          return;
+        }
+        if (remote && Array.isArray(remote.stamps)) {
+          customersMap[key] = { ...(customersMap[key] || {}), ...remote, key };
+        }
+
+        if (state.firstVisit) {
+          // First visit flow: create/save customer starting with 0 stamps (or preserve if same key already exists)
+          if (!customersMap[key]) {
+            customersMap[key] = {
+              key,
+              nombre,
+              apellido,
+              mascota,
+              stamps: Array(TOTAL_STAMPS).fill(false),
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+          } else {
+            customersMap[key].nombre = nombre;
+            customersMap[key].apellido = apellido;
+            customersMap[key].mascota = mascota;
+            customersMap[key].updatedAt = new Date().toISOString();
+          }
+
+          saveCustomersMap(customersMap);
+          setActiveCustomerKey(key);
+          renderStampsScreen();
+          showScreen('stamps');
+        } else {
+          // Returning customer flow ("NO" on first visit):
+          // Look up saved stamps by name + last name + pet name; if not yet in storage, initialize cleanly
+          if (customersMap[key]) {
+            const existing = customersMap[key];
+            const normalizedStamps =
+              Array.isArray(existing.stamps) && existing.stamps.length === TOTAL_STAMPS
+                ? existing.stamps.map(Boolean)
+                : Array(TOTAL_STAMPS).fill(false);
+
+            customersMap[key] = {
+              ...existing,
+              nombre,
+              apellido,
+              mascota,
+              stamps: normalizedStamps,
+              updatedAt: new Date().toISOString(),
+            };
+            saveCustomersMap(customersMap);
+          } else {
+            // If no record existed yet for those details, create profile with 0 stamps
+            customersMap[key] = {
+              key,
+              nombre,
+              apellido,
+              mascota,
+              stamps: Array(TOTAL_STAMPS).fill(false),
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+            saveCustomersMap(customersMap);
+          }
+
+          setActiveCustomerKey(key);
+          renderStampsScreen();
+          showScreen('stamps');
+        }
+      });
+
+      // Event Listener: Authorization Code Modal ("5112")
+      authCodeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const enteredCode = inputAuthCode.value.trim();
+
+        if (enteredCode !== AUTH_CODE_REQUIRED) {
+          authErrorMsg.classList.remove('hidden');
+          inputAuthCode.focus();
+          return;
+        }
+
+        // Reset mode: clear all stamps for the active customer
+        if (state.authMode === 'reset') {
+          const map = loadCustomersMap();
+          const current = state.activeCustomerKey ? map[state.activeCustomerKey] : null;
+          if (current) {
+            map[state.activeCustomerKey] = {
+              ...current,
+              stamps: Array(TOTAL_STAMPS).fill(false),
+              updatedAt: new Date().toISOString(),
+            };
+            saveCustomersMap(map);
+            cloudSave(state.activeCustomerKey, map[state.activeCustomerKey]);
+          }
+          closeAuthModal();
+          renderStampsScreen();
+          return;
+        }
+
+        if (state.pendingStampIndex === null || !state.activeCustomerKey) {
+          closeAuthModal();
+          return;
+        }
+
+        const customersMap = loadCustomersMap();
+        const customer = customersMap[state.activeCustomerKey];
+        if (!customer) {
+          closeAuthModal();
+          return;
+        }
+
+        // Use the latest seals from the cloud as the base, so other devices' seals aren't overwritten
+        try {
+          const remote = await cloudGet(state.activeCustomerKey);
+          if (remote && Array.isArray(remote.stamps) && remote.stamps.length === TOTAL_STAMPS) {
+            customer.stamps = remote.stamps;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+
+        const updatedStamps =
+          Array.isArray(customer.stamps) && customer.stamps.length === TOTAL_STAMPS
+            ? [...customer.stamps]
+            : Array(TOTAL_STAMPS).fill(false);
+
+        updatedStamps[state.pendingStampIndex] = true;
+
+        customersMap[state.activeCustomerKey] = {
+          ...customer,
+          stamps: updatedStamps,
+          updatedAt: new Date().toISOString(),
+        };
+
+        saveCustomersMap(customersMap);
+        cloudSave(state.activeCustomerKey, customersMap[state.activeCustomerKey]);
+        closeAuthModal();
+        renderStampsScreen();
+      });
+
+      btnResetStamps.addEventListener('click', openResetModal);
+
+      btnCloseModal.addEventListener('click', closeAuthModal);
+      btnCancelAuth.addEventListener('click', closeAuthModal);
+
+      authModal.addEventListener('click', (e) => {
+        if (e.target === authModal) {
+          closeAuthModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !authModal.classList.contains('hidden')) {
+          closeAuthModal();
+        }
+      });
+
+      // Initialize app on load
+      function init() {
+        const savedKey = getActiveCustomerKey();
+        const customersMap = loadCustomersMap();
+        if (savedKey && customersMap[savedKey]) {
+          state.activeCustomerKey = savedKey;
+        }
+        updateHeaderUserBadge();
+        showScreen('first-visit');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
